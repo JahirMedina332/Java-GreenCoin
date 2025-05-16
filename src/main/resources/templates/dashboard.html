@@ -1,0 +1,16 @@
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard Green Coin</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+</head>
+<body>
+    <div class="container mt-5 text-center">
+        <h1>Bienvenido, <span th:text="${userEmail}">Usuario</span></h1>
+        <p>Tus puntos ecológicos: <strong th:text="${userPoints}">0</strong> ♻️</p>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-danger">Cerrar sesión</button>
+        </form>
+    </div>
+</body>
+</html>
