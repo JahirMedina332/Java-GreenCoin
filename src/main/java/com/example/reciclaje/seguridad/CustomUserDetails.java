@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 public class CustomUserDetails implements UserDetails {
 
-	 private String email;
+	 	private String email;
 	    private String password;  // Si necesitas agregar la contraseña (aunque no la uses directamente)
 	    private Collection<? extends GrantedAuthority> authorities;
 

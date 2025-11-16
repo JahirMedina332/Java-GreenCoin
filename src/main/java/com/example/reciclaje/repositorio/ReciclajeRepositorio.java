@@ -11,4 +11,6 @@ import com.example.reciclaje.entidades.Usuario;
 public interface ReciclajeRepositorio extends JpaRepository<Reciclaje, Long> {
     List<Reciclaje> findByUsuario(Usuario usuario);
     List<Reciclaje> findByFecha(LocalDate fecha);
+    List<Reciclaje> findByUsuarioId(Long usuarioId);
+    
 }

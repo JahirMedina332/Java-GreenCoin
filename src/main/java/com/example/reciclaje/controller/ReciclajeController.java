@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.reciclaje.entidades.Reciclaje;
@@ -25,35 +26,55 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ReciclajeController {
 
-	private final ReciclajeServicio reciclajeService;
+	  private final ReciclajeServicio reciclajeService;
 
-	@PostMapping("/registrar")
-	public ResponseEntity<Reciclaje> registrarReciclaje(@RequestBody Map<String, String> datos, Authentication authentication) {
-	    // 1. Obtener email del usuario autenticado
-	    CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-	    String email = userDetails.getUsername();
+	    /**
+	     * Registrar una solicitud de reciclaje desde un usuario autenticado.
+	     * @param datos Contiene materialId y fotoUrl.
+	     */
+	  @PostMapping("/registrar")
+	  public ResponseEntity<?> registrarReciclaje(
+	      @RequestParam Long usuarioId,
+	      @RequestParam Long materialId,
+	      @RequestParam int cantidad) {
+	      
+	      try {
+	          Reciclaje reciclaje = reciclajeService.registrarReciclaje(usuarioId, materialId, cantidad);
+	          return ResponseEntity.status(HttpStatus.CREATED).body(reciclaje);
+	      } catch (Exception e) {
+	          return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	              .body("Error al registrar el reciclaje: " + e.getMessage());
+	      }
+	  }
 
-	    // 2. Extraer materialId y foto del body
-	    Long materialId = Long.parseLong(datos.get("materialId"));
-	    String fotoUrl = datos.get("fotoUrl");
+	    /**
+	     * Obtener reciclajes hechos por un usuario específico.
+	     */
+	    @GetMapping("/usuario/{usuarioId}")
+	    public ResponseEntity<?> reciclajesPorUsuario(@PathVariable Long usuarioId) {
+	        List<Reciclaje> lista = reciclajeService.obtenerReciclajesPorUsuario(usuarioId);
 
-	    // 3. Registrar reciclaje usando solo el email
-	    Reciclaje reciclaje = reciclajeService.registrarReciclaje(email, materialId, fotoUrl);
+	        if (lista.isEmpty()) {
+	            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+	                    .body("No se encontraron reciclajes para el usuario con ID " + usuarioId);
+	        }
 
-	    return ResponseEntity.status(HttpStatus.CREATED).body(reciclaje);
-	}
+	        return ResponseEntity.ok(lista);
+	    }
 
-    @GetMapping("/usuario/{usuarioId}")
-    public ResponseEntity<List<Reciclaje>> reciclajesPorUsuario(@PathVariable Long usuarioId) {
-        List<Reciclaje> lista = reciclajeService.obtenerReciclajesPorUsuario(usuarioId);
-        return ResponseEntity.ok(lista);
-    }
-
-    @PutMapping("/validar/{id}")
-    public ResponseEntity<Reciclaje> validar(@PathVariable Long id) {
-        Reciclaje reciclajeValidado = reciclajeService.validarReciclaje(id);
-        return ResponseEntity.ok(reciclajeValidado);
-    }
+	    /**
+	     * Validar un reciclaje pendiente (por un moderador/admin).
+	     */
+	    @PutMapping("/validar/{id}")
+	    public ResponseEntity<?> validar(@PathVariable Long id) {
+	        try {
+	            Reciclaje reciclajeValidado = reciclajeService.validarReciclaje(id);
+	            return ResponseEntity.ok(reciclajeValidado);
+	        } catch (IllegalArgumentException ex) {
+	            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+	                    .body("Reciclaje no encontrado o no válido: " + ex.getMessage());
+	        }
+	    }
     
   
 }

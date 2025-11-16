@@ -11,20 +11,38 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.reciclaje.seguridad.CustomUserDetails;
+import com.example.reciclaje.servicio.UsuarioServicio;
+
+import lombok.RequiredArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Controller
+@RequiredArgsConstructor
 public class DashboardController {
 
-	@GetMapping("/dashboard")
-    public String mostrarDashboard(Authentication authentication, Model model) {
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+	 private final UsuarioServicio usuarioServicio;
 
-        model.addAttribute("email", userDetails.getUsername());
-        model.addAttribute("points", 1250); // O lógica real para obtener puntos del usuario
+	    /**
+	     * Muestra el dashboard del usuario autenticado.
+	     */
+	    @GetMapping("auth/dashboard")
+	    public String mostrarDashboard(Authentication authentication, Model model) {
+	        if (authentication == null || !authentication.isAuthenticated()) {
+	            return "redirect:/login";
+	        }
 
-        return "dashboard"; // Nombre de la plantilla HTML (dashboard.html)
-    }
+	        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+
+	        // Aquí puedes obtener más datos reales del usuario
+	        String email = userDetails.getUsername();
+	        int puntos = usuarioServicio.obtenerPuntosPorEmail(email); // Método sugerido
+
+	        model.addAttribute("email", email);
+	        model.addAttribute("points", puntos);
+	    
+
+	        return "dashboard"; // Vista: src/main/resources/templates/dashboard.html
+	    }
 }
